@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#128c7e">
+  <title>WhatsSales</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <strong>WhatsSales</strong>
+      <span class="status" id="connectionStatus">متصل بلا إنترنت</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="ملخص المبيعات">
+      <article><span>العملاء</span><strong id="customerCount">0</strong></article>
+      <article><span>الطلبات</span><strong id="orderCount">0</strong></article>
+      <article><span>المستحقات</span><strong id="debtCount">0</strong></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h1>العملاء</h1>
+        <button class="primary" id="addCustomerButton">+ عميل</button>
+      </div>
+      <label class="search"><input id="customerSearch" type="search" placeholder="ابحث باسم العميل أو الرقم"></label>
+      <div id="customerList" class="list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h1>الطلبات</h1>
+        <button class="primary" id="addOrderButton">+ طلب</button>
+      </div>
+      <div id="orderList" class="list"></div>
+    </section>
+  </main>
+
+  <dialog id="customerDialog">
+    <form id="customerForm" method="dialog">
+      <h2>عميل جديد</h2>
+      <label>الاسم<input name="name" required autocomplete="name"></label>
+      <label>رقم واتساب<input name="phone" required inputmode="tel" placeholder="+9647700000000"></label>
+      <label>ملاحظات<textarea name="notes" rows="3"></textarea></label>
+      <div class="actions">
+        <button type="button" class="secondary" data-close="customerDialog">إلغاء</button>
+        <button type="submit" class="primary">حفظ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="orderDialog">
+    <form id="orderForm" method="dialog">
+      <h2>طلب جديد</h2>
+      <label>العميل
+        <select name="customerId" id="orderCustomer" required></select>
+      </label>
+      <label>تفاصيل الطلب<input name="details" required></label>
+      <label>المبلغ الدينار العراقي<input name="amount" required type="number" min="0" step="100"></label>
+      <label>الحالة
+        <select name="status">
+          <option value="جديد">جديد</option>
+          <option value="مكتمل">مكتمل</option>
+          <option value="معلق">معلق</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="button" class="secondary" data-close="orderDialog">إلغاء</button>
+        <button type="submit" class="primary">حفظ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
