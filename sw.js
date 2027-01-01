@@ -1,4 +1,4 @@
-const CACHE_NAME = "whats-sales-v1";
+const CACHE_NAME = "talabak-orders-v2";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {

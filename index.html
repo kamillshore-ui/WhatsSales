@@ -2,77 +2,168 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#128c7e">
-  <title>WhatsSales</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>طلبك - إدارة الطلبات والمبيعات</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <strong>WhatsSales</strong>
-      <span class="status" id="connectionStatus">متصل بلا إنترنت</span>
-    </div>
-  </header>
-
-  <main>
-    <section class="summary" aria-label="ملخص المبيعات">
-      <article><span>العملاء</span><strong id="customerCount">0</strong></article>
-      <article><span>الطلبات</span><strong id="orderCount">0</strong></article>
-      <article><span>المستحقات</span><strong id="debtCount">0</strong></article>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">
-        <h1>العملاء</h1>
-        <button class="primary" id="addCustomerButton">+ عميل</button>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <button class="icon-button" id="menuButton" aria-label="القائمة">☰</button>
+        <div class="brand">
+          <span class="brand-mark">ط</span>
+          <div><strong>طلبك</strong><small id="todayLabel"></small></div>
+        </div>
       </div>
-      <label class="search"><input id="customerSearch" type="search" placeholder="ابحث باسم العميل أو الرقم"></label>
-      <div id="customerList" class="list"></div>
-    </section>
+      <button class="icon-button" id="searchToggle" aria-label="البحث">⌕</button>
+    </header>
 
-    <section class="panel">
-      <div class="section-title">
-        <h1>الطلبات</h1>
-        <button class="primary" id="addOrderButton">+ طلب</button>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <strong>طلبك</strong>
+        <button class="icon-button" id="closeDrawer" aria-label="إغلاق">×</button>
       </div>
-      <div id="orderList" class="list"></div>
-    </section>
-  </main>
+      <nav>
+        <button class="nav-item active" data-view="dashboard"><span>⌂</span>الرئيسية</button>
+        <button class="nav-item" data-view="orders"><span>▤</span>الطلبات</button>
+        <button class="nav-item" data-view="customers"><span>♙</span>العملاء</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span>الإعدادات</button>
+      </nav>
+    </aside>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <dialog id="customerDialog">
-    <form id="customerForm" method="dialog">
-      <h2>عميل جديد</h2>
-      <label>الاسم<input name="name" required autocomplete="name"></label>
-      <label>رقم واتساب<input name="phone" required inputmode="tel" placeholder="+9647700000000"></label>
-      <label>ملاحظات<textarea name="notes" rows="3"></textarea></label>
-      <div class="actions">
-        <button type="button" class="secondary" data-close="customerDialog">إلغاء</button>
-        <button type="submit" class="primary">حفظ</button>
+    <main>
+      <section class="view active" id="dashboardView">
+        <div class="hero">
+          <div>
+            <span>المبيعات الشهرية</span>
+            <strong id="monthlySales">٠ د.ع</strong>
+          </div>
+          <div class="hero-icon">↗</div>
+        </div>
+
+        <div class="stats-grid">
+          <article><span class="stat-icon green">✓</span><div><small>طلبات مكتملة</small><strong id="completedCount">0</strong></div></article>
+          <article><span class="stat-icon orange">◷</span><div><small>طلبات معلقة</small><strong id="pendingCount">0</strong></div></article>
+          <article><span class="stat-icon blue">↗</span><div><small>إجمالي المبيعات</small><strong id="totalSales">٠ د.ع</strong></div></article>
+        </div>
+
+        <div class="section-heading">
+          <h1>الطلبات الأخيرة</h1>
+          <button class="text-button" data-view-link="orders">عرض الكل</button>
+        </div>
+        <div id="recentOrders" class="order-list"></div>
+      </section>
+
+      <section class="view" id="ordersView">
+        <div class="section-heading page-heading">
+          <h1>الطلبات</h1>
+          <span class="count-chip" id="orderCount">0</span>
+        </div>
+        <div class="search-row" id="searchRow">
+          <input id="orderSearch" type="search" placeholder="ابحث باسم العميل أو رقم الطلب">
+          <button class="filter-button" id="filterButton">تصفية</button>
+        </div>
+        <div class="filter-row" id="filterRow">
+          <button class="filter-chip active" data-filter="all">الكل</button>
+          <button class="filter-chip" data-filter="جديد">جديد</button>
+          <button class="filter-chip" data-filter="قيد التنفيذ">قيد التنفيذ</button>
+          <button class="filter-chip" data-filter="مكتمل">مكتمل</button>
+          <button class="filter-chip" data-filter="ملغي">ملغي</button>
+        </div>
+        <div id="ordersList" class="order-list"></div>
+      </section>
+
+      <section class="view" id="customersView">
+        <div class="section-heading page-heading">
+          <h1>العملاء</h1>
+          <span class="count-chip" id="customerCount">0</span>
+        </div>
+        <div class="search-row">
+          <input id="customerSearch" type="search" placeholder="ابحث عن عميل">
+        </div>
+        <div id="customersList" class="customer-list"></div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="section-heading page-heading"><h1>الإعدادات</h1></div>
+        <div class="settings-card">
+          <label>اسم المتجر أو النشاط
+            <input id="storeName" placeholder="اسم نشاطك">
+          </label>
+          <label>رابط صفحة فيسبوك
+            <input id="facebookUrl" inputmode="url" placeholder="https://facebook.com/yourpage">
+          </label>
+          <label>العملة
+            <select id="currencyName">
+              <option value="د.ع">دينار عراقي</option>
+              <option value="$">دولار</option>
+              <option value="ر.س">ريال سعودي</option>
+              <option value="د.إ">درهم إماراتي</option>
+            </select>
+          </label>
+          <button class="primary wide" id="saveSettings">حفظ الإعدادات</button>
+        </div>
+        <button class="danger-button wide" id="resetData">حذف جميع البيانات</button>
+      </section>
+    </main>
+
+    <button class="fab" id="fab" aria-label="إضافة">+</button>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <dialog class="bottom-sheet" id="orderDialog">
+    <form id="orderForm">
+      <div class="sheet-grip"></div>
+      <div class="sheet-title"><h2 id="orderDialogTitle">طلب جديد</h2><button type="button" class="icon-button" data-close="orderDialog">×</button></div>
+      <input type="hidden" name="id">
+      <label>اسم العميل<input name="customerName" required placeholder="مثال: أحمد محمد"></label>
+      <label>رقم واتساب<input name="customerPhone" required inputmode="tel" placeholder="+9647700000000"></label>
+      <label>تفاصيل الطلب<textarea name="details" required rows="3" placeholder="المنتجات والكمية والملاحظات"></textarea></label>
+      <div class="form-grid">
+        <label>المبلغ الإجمالي<input name="amount" type="number" min="0" step="100" required></label>
+        <label>الحالة
+          <select name="status">
+            <option>جديد</option>
+            <option>قيد التنفيذ</option>
+            <option>مكتمل</option>
+            <option>ملغي</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-grid">
+        <label>الأولوية
+          <select name="priority">
+            <option>عادي</option>
+            <option>مهم</option>
+            <option>عاجل</option>
+          </select>
+        </label>
+        <label>موعد التسليم<input name="dueDate" type="date"></label>
+      </div>
+      <label>رابط أو رقم طلب خارجي<input name="reference" placeholder="اختياري"></label>
+      <div class="sheet-actions">
+        <button type="button" class="secondary wide" data-close="orderDialog">إلغاء</button>
+        <button type="submit" class="primary wide">حفظ الطلب</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="orderDialog">
-    <form id="orderForm" method="dialog">
-      <h2>طلب جديد</h2>
-      <label>العميل
-        <select name="customerId" id="orderCustomer" required></select>
-      </label>
-      <label>تفاصيل الطلب<input name="details" required></label>
-      <label>المبلغ الدينار العراقي<input name="amount" required type="number" min="0" step="100"></label>
-      <label>الحالة
-        <select name="status">
-          <option value="جديد">جديد</option>
-          <option value="مكتمل">مكتمل</option>
-          <option value="معلق">معلق</option>
-        </select>
-      </label>
-      <div class="actions">
-        <button type="button" class="secondary" data-close="orderDialog">إلغاء</button>
-        <button type="submit" class="primary">حفظ</button>
+  <dialog class="bottom-sheet" id="customerDialog">
+    <form id="customerForm">
+      <div class="sheet-grip"></div>
+      <div class="sheet-title"><h2>عميل جديد</h2><button type="button" class="icon-button" data-close="customerDialog">×</button></div>
+      <input type="hidden" name="id">
+      <label>الاسم<input name="name" required></label>
+      <label>رقم واتساب<input name="phone" required inputmode="tel"></label>
+      <label>ملاحظات<textarea name="notes" rows="3"></textarea></label>
+      <div class="sheet-actions">
+        <button type="button" class="secondary wide" data-close="customerDialog">إلغاء</button>
+        <button type="submit" class="primary wide">حفظ العميل</button>
       </div>
     </form>
   </dialog>
